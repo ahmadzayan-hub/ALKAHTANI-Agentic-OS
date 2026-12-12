@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M3 gate: runtime — vault loader, scheduler, run logging, tmux crews, Conductor.
 set -euo pipefail
-H="Authorization: Bearer ${OPERATOR_TOKEN:-local-dev-token}"
+H="Authorization: Bearer ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set}"
 API="${API:-http://localhost:8080}"
 
 echo "· health";              curl -fsS "$API/health" >/dev/null

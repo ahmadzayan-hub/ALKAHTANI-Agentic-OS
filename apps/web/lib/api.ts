@@ -5,10 +5,15 @@
 // API needs no CORS setup. In the GitHub Pages static export there is no API,
 // and every call fails with a clear "unreachable" error instead of hanging.
 
-// M6: swap for a session token. This is the documented local dev token, not a secret.
-const TOKEN = "local-dev-token";
+// Operator token is supplied by the operator, never hardcoded. Set
+// NEXT_PUBLIC_OPERATOR_TOKEN to the same value as the API's OPERATOR_TOKEN
+// before building/starting the web app. NOTE: a NEXT_PUBLIC_ value is
+// visible to anyone who can load the web app, so only use this on a
+// trusted, operator-only deployment; a public deployment needs real
+// per-user session auth instead (follow-up).
+const TOKEN = process.env.NEXT_PUBLIC_OPERATOR_TOKEN ?? "";
 
-export type ApiErrorKind = "unreachable" | "unauthorized" | "http";
+export type ApiErrorKind = "unreachable" | "unauthorized" | "http" | "unconfigured";
 
 export class ApiError extends Error {
   constructor(public kind: ApiErrorKind, public status: number, message: string) {
@@ -17,6 +22,13 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!TOKEN) {
+    throw new ApiError(
+      "unconfigured",
+      0,
+      "NEXT_PUBLIC_OPERATOR_TOKEN is not set; the web client has no operator token to send.",
+    );
+  }
   let res: Response;
   try {
     res = await fetch(`/api/v1${path}`, {
@@ -50,8 +62,14 @@ export function describeError(e: unknown): { title: string; hint: string } {
       hint: "Start apps/api on port 8080, or set API_URL for the web app so /api/v1 is forwarded to it. " + e.message,
     };
   }
+  if (e instanceof ApiError && e.kind === "unconfigured") {
+    return {
+      title: "Operator token not configured.",
+      hint: "Set NEXT_PUBLIC_OPERATOR_TOKEN (same value as the API OPERATOR_TOKEN) and rebuild/restart the web app. " + e.message,
+    };
+  }
   if (e instanceof ApiError && e.kind === "unauthorized") {
-    return { title: "The API rejected the request.", hint: "Set OPERATOR_TOKEN on the API to the local dev token, or update the web client." };
+    return { title: "The API rejected the request.", hint: "Check NEXT_PUBLIC_OPERATOR_TOKEN matches the API OPERATOR_TOKEN (and rotate both if the old default was ever deployed)." };
   }
   return { title: "The request failed.", hint: e instanceof Error ? e.message : String(e) };
 }

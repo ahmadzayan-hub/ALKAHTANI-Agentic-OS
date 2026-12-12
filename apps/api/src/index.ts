@@ -13,6 +13,14 @@ import { syncVault } from "./runtime/vault.js";
 import { startScheduler } from "./runtime/scheduler.js";
 import { ensureSessions } from "./runtime/tmux.js";
 
+// Fail closed: without an operator token every authenticated route would
+// reject anyway (see auth.ts), so refuse to start instead of serving a
+// silently unusable / accidentally open deployment.
+if (!process.env.OPERATOR_TOKEN) {
+  console.error("OPERATOR_TOKEN is not set; refusing to start. See .env.example.");
+  process.exit(1);
+}
+
 const app = Fastify({ logger: true });
 
 app.get("/health", async () => ({ ok: true, ts: Date.now() }));

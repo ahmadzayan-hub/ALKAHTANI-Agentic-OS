@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M5 gate: Dashboard / Funnel / Task board — live APIs backing the UI pages.
 set -euo pipefail
-H="Authorization: Bearer ${OPERATOR_TOKEN:-local-dev-token}"
+H="Authorization: Bearer ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set}"
 API="${API:-http://localhost:8080}"
 
 echo "· dashboard summary"; curl -fsS -H "$H" "$API/api/v1/dashboard/summary" | grep -q '"pipeline"'

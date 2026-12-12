@@ -25,7 +25,9 @@ docs/                          PLAN.md · API.md · AGENT_CONTRACT.md
 ## Quickstart
 
 ```bash
-cp .env.example .env                          # set OPERATOR_TOKEN and XAI_API_KEY (Grok)
+cp .env.example .env                          # REQUIRED: set OPERATOR_TOKEN (no default; API refuses to start without it),
+                                              # NEXT_PUBLIC_OPERATOR_TOKEN (same value, web client), and XAI_API_KEY (Grok).
+                                              # Then export them for the smoke commands below: set -a; . ./.env; set +a
 python3 scripts/generate_vault_and_seed.py    # → vault/ + seed.sql (already committed)
 docker compose up -d --build                  # db auto-runs schema + seed
 docker compose exec ollama ollama pull bge-m3        # embeddings stay local (1024-dim)
@@ -33,7 +35,7 @@ docker compose exec ollama ollama pull qwen3:8b      # optional: LLM fallback wh
 docker compose --profile asr up -d whisper          # only if you need voice ingest
 
 # smoke (M1+M2 gates)
-H="Authorization: Bearer local-dev-token"
+H="Authorization: Bearer $OPERATOR_TOKEN"
 curl localhost:8080/health
 curl -H "$H" localhost:8080/api/v1/system/status
 curl -H "$H" -F "text=Keep Attio clean: move the sales-call roster to the vantage lane." \

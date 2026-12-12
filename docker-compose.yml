@@ -23,7 +23,7 @@ services:
     build: ./apps/api
     environment:
       DATABASE_URL: postgres://os:os@db:5432/os
-      OPERATOR_TOKEN: ${OPERATOR_TOKEN:-local-dev-token}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set (see .env.example)}
       VAULT_PATH: /vault
       XAI_API_KEY: ${XAI_API_KEY:-}
       GROK_MODEL: ${GROK_MODEL:-grok-4}
@@ -33,7 +33,12 @@ services:
     ports: ["8080:8080"]
   web:
     # API_URL is read at build time: Next forwards browser calls on /api/v1 to it.
-    build: {context: ./apps/web, args: {API_URL: "http://api:8080"}}
+    build:
+      context: ./apps/web
+      args:
+        API_URL: "http://api:8080"
+        # Baked into the web bundle at build time; operator-only deployments only.
+        NEXT_PUBLIC_OPERATOR_TOKEN: ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set (see .env.example)}
     depends_on: [api]
     ports: ["3000:3000"]
 volumes: {pgdata:, ollama:}

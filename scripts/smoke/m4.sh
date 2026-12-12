@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M4 gate: MCP connector modules — health probes for all 12, list + single check.
 set -euo pipefail
-H="Authorization: Bearer ${OPERATOR_TOKEN:-local-dev-token}"
+H="Authorization: Bearer ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set}"
 API="${API:-http://localhost:8080}"
 
 echo "· connector list";    curl -fsS -H "$H" "$API/api/v1/connectors" | grep -q '"connectors"'
