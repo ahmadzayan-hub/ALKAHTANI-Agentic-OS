@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # M6 gate: hardening — alerts/incidents, standup visibility, backup script.
 set -euo pipefail
-H="Authorization: Bearer ${OPERATOR_TOKEN:-local-dev-token}"
+H="Authorization: Bearer ${OPERATOR_TOKEN:?OPERATOR_TOKEN must be set}"
 API="${API:-http://localhost:8080}"
 
 echo "· alerts list";        curl -fsS -H "$H" "$API/api/v1/alerts?resolved=all" | grep -q '"incidents"'
